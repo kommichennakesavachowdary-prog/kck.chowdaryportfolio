@@ -1,0 +1,536 @@
+/**
+ * Main Application Entry Point
+ * Initializes components, theme switcher, scroll progress,
+ * navbar interactions, resume actions, contact form validation, and modals.
+ */
+
+document.addEventListener('DOMContentLoaded', () => {
+  const data = window.PORTFOLIO_DATA;
+  const animations = window.PortfolioAnimations;
+  const components = window.PortfolioComponents;
+
+  if (!data || !animations || !components) return;
+
+  // Set Footer Year
+  const yearEl = document.getElementById('current-year');
+  if (yearEl) {
+    yearEl.textContent = String(new Date().getFullYear());
+  }
+
+  // Theme Switcher (Midnight Dark Bento -> Daylight -> Cyber)
+  const THEMES = [
+    { id: 'midnight', label: 'Midnight' },
+    { id: 'light', label: 'Daylight' },
+    { id: 'cyber', label: 'Cyber' },
+  ];
+  const themeToggleBtn = document.getElementById('theme-toggle');
+  const themeLabelEl = document.getElementById('theme-label');
+
+  function applyTheme(themeId) {
+    const normalized = themeId === 'carbon' ? 'midnight' : themeId;
+    const valid = THEMES.find((t) => t.id === normalized) || THEMES[0];
+    document.documentElement.setAttribute('data-theme', valid.id);
+    if (themeLabelEl) themeLabelEl.textContent = valid.label;
+    try {
+      localStorage.setItem('kck-theme', valid.id);
+    } catch {}
+    window.dispatchEvent(new CustomEvent('kck-theme-change', { detail: valid.id }));
+  }
+
+  const initialTheme = document.documentElement.getAttribute('data-theme') || 'midnight';
+  applyTheme(initialTheme);
+
+  if (themeToggleBtn) {
+    themeToggleBtn.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme') || 'midnight';
+      const idx = THEMES.findIndex((t) => t.id === current);
+      const next = THEMES[(idx + 1) % THEMES.length];
+      applyTheme(next.id);
+    });
+  }
+
+  // Profile Photo Fallback (reveals placeholder if image fails to load)
+  const profileImg = document.getElementById('profile-photo');
+  const profilePlaceholder = document.getElementById('profile-placeholder');
+  if (profileImg && profilePlaceholder) {
+    profileImg.addEventListener('error', () => {
+      profileImg.hidden = true;
+      profilePlaceholder.hidden = false;
+    });
+  }
+
+  // Render Dynamic Sections
+  components.renderTechnicalSkills(data.technicalSkills);
+  components.renderCreativeSkills(data.creativeSkills);
+  components.renderProjects(data.projects);
+
+  // Initialize Animations & Scroll Tracking
+  animations.observeReveals();
+  animations.initActiveNavTracking();
+  animations.initRoleRotator(data.roles);
+
+  // Sticky Navbar, Scroll Progress Bar & Back-to-Top
+  const navbar = document.getElementById('navbar');
+  const scrollProgress = document.getElementById('scroll-progress');
+  const backToTopBtn = document.getElementById('back-to-top');
+  let scrollRaf = false;
+
+  function updateScrollUI() {
+    const y = window.scrollY || window.pageYOffset;
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = maxScroll > 0 ? Math.min(100, (y / maxScroll) * 100) : 0;
+
+    if (scrollProgress) scrollProgress.style.width = `${pct.toFixed(1)}%`;
+    if (navbar) navbar.classList.toggle('is-scrolled', y > 20);
+    if (backToTopBtn) backToTopBtn.hidden = y < 380;
+  }
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!scrollRaf) {
+        window.requestAnimationFrame(() => {
+          updateScrollUI();
+          scrollRaf = false;
+        });
+        scrollRaf = true;
+      }
+    },
+    { passive: true }
+  );
+  updateScrollUI();
+
+  if (backToTopBtn) {
+    backToTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  // Reveal target section immediately when clicking anchor links
+  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+    anchor.addEventListener('click', () => {
+      const targetId = anchor.getAttribute('href').slice(1);
+      if (targetId) animations.revealSectionImmediately(targetId);
+    });
+  });
+
+  // Mobile Hamburger Menu
+  const menuToggle = document.getElementById('menu-toggle');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const mobileLinks = document.querySelectorAll('.mobile-nav-link');
+
+  function setMobileMenuOpen(isOpen) {
+    if (!menuToggle || !mobileMenu) return;
+    menuToggle.setAttribute('aria-expanded', String(isOpen));
+    menuToggle.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
+    mobileMenu.hidden = !isOpen;
+  }
+
+  if (menuToggle && mobileMenu) {
+    menuToggle.addEventListener('click', () => {
+      const expanded = menuToggle.getAttribute('aria-expanded') === 'true';
+      setMobileMenuOpen(!expanded);
+    });
+
+    mobileLinks.forEach((link) => {
+      link.addEventListener('click', () => setMobileMenuOpen(false));
+    });
+  }
+
+  // Delegated Clicks: Project Concept Modal & Modal Close
+  document.addEventListener('click', (e) => {
+    const projectBtn = e.target.closest('[data-project-id]');
+    if (projectBtn) {
+      const id = projectBtn.getAttribute('data-project-id');
+      const project = data.projects.find((p) => p.id === id);
+      components.openProjectModal(project);
+      return;
+    }
+
+    const closeTarget = e.target.closest('[data-close-modal]');
+    if (closeTarget) {
+      closeModal(closeTarget.getAttribute('data-close-modal'));
+    }
+  });
+
+  // Escape to close Modals/Menu
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal:not([hidden])').forEach((m) => {
+        m.hidden = true;
+      });
+      document.body.style.overflow = '';
+      setMobileMenuOpen(false);
+    }
+  });
+
+  function closeModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+      modal.hidden = true;
+      document.body.style.overflow = '';
+    }
+  }
+
+  // Resume Download & View Modal Actions
+  const resumeFeedback = document.getElementById('resume-feedback');
+
+  function buildPrintableResumeHtml() {
+    const b = data.brand;
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>${b.fullName} - Resume Placeholder</title>
+  <style>
+    body { font-family: Arial, sans-serif; color: #111827; max-width: 780px; margin: 40px auto; padding: 0 24px; line-height: 1.55; }
+    h1 { margin: 0 0 4px; font-size: 26px; }
+    .sub { color: #4b5563; margin-bottom: 12px; font-size: 14px; }
+    .notice { background: #f3f4f6; border-left: 4px solid #0284c7; padding: 10px 14px; font-size: 13px; margin-bottom: 20px; }
+    h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid #d1d5db; padding-bottom: 4px; margin-top: 20px; }
+    ul { padding-left: 18px; }
+  </style>
+</head>
+<body>
+  <h1>${b.fullName}</h1>
+  <div class="sub">${b.title}</div>
+  <div class="sub">Email: ${b.email} | GitHub: ${b.github} | LinkedIn: ${b.linkedin}</div>
+  <div class="notice"><strong>Resume Placeholder:</strong> Replace this placeholder by placing your finalized PDF at <code>assets/resume/KCK_Chowdary_Resume.pdf</code> and updating <code>resumePdfPath</code> in <code>js/data.js</code>.</div>
+  <h2>Education</h2>
+  <p><strong>B.Tech – CSE (AI &amp; DS)</strong><br />${b.college}</p>
+  <h2>Technical Skills</h2>
+  <ul>
+    <li><strong>Programming:</strong> Python, C, JavaScript</li>
+    <li><strong>Web Development:</strong> HTML5, CSS3, JavaScript</li>
+    <li><strong>Developer Tools:</strong> Git, GitHub, VS Code</li>
+  </ul>
+  <h2>Creative Skills</h2>
+  <p>Video Editing, YouTube Video Editing, Instagram Reels Editing, Thumbnail Design, Poster Design, AI Video Creation</p>
+  <h2>Featured Project Concepts</h2>
+  <ul>
+    <li><strong>CrickAuction – IPL Auction Simulator:</strong> IPL franchise auction simulator concept with player selection, bidding systems, and team budget management.</li>
+    <li><strong>Nova AI – Personal AI Assistant:</strong> Personal AI assistant concept combining chat, voice, coding/study support, image generation, and document analysis.</li>
+  </ul>
+</body>
+</html>`;
+  }
+
+  function handleDownloadResume() {
+    if (data.brand.resumePdfPath) {
+      const a = document.createElement('a');
+      a.href = data.brand.resumePdfPath;
+      a.download = 'KCK_Chowdary_Resume.pdf';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      if (resumeFeedback) {
+        resumeFeedback.textContent = 'Downloading KCK_Chowdary_Resume.pdf...';
+      }
+      return;
+    }
+
+    const html = buildPrintableResumeHtml();
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'KCK_Chowdary_Resume_Placeholder.html';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    if (resumeFeedback) {
+      resumeFeedback.textContent =
+        'Downloaded Resume Placeholder (open to Print/Save as PDF, or add your PDF to assets/resume/).';
+    }
+  }
+
+  function handleViewResume() {
+    const modal = document.getElementById('resume-modal');
+    const body = document.getElementById('resume-modal-body');
+    if (!modal || !body) return;
+
+    const b = data.brand;
+    body.innerHTML = `
+      <span class="pill-badge pill-badge--cyan">Resume Preview</span>
+      <h3 id="resume-modal-title" class="card-heading" style="margin-top:0.85rem;">${b.fullName}</h3>
+      <p style="color:var(--accent-primary-bright); margin-bottom:0.5rem;">${b.title}</p>
+      <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1.15rem;">
+        <a href="mailto:${b.email}" style="text-decoration:underline;">${b.email}</a> &bull;
+        <a href="${b.github}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">GitHub</a> &bull;
+        <a href="${b.linkedin}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">LinkedIn</a>
+      </p>
+
+      <div class="sheet-block" style="margin-bottom:0.95rem;">
+        <h5>Profile Summary</h5>
+        <p>Computer Science and Engineering student specializing in Artificial Intelligence and Data Science at ${b.college}, passionate about programming, web development, technology, and creative video editing.</p>
+      </div>
+
+      <div class="resume-sheet-grid" style="margin-bottom:1.15rem;">
+        <div class="sheet-block">
+          <h5>Education</h5>
+          <p><strong>B.Tech – CSE (AI &amp; DS)</strong></p>
+          <p>${b.college}</p>
+        </div>
+        <div class="sheet-block">
+          <h5>Technical Skills</h5>
+          <p><strong>Programming:</strong> Python, C, JavaScript</p>
+          <p><strong>Web:</strong> HTML5, CSS3, JavaScript</p>
+          <p><strong>Tools:</strong> Git, GitHub, VS Code</p>
+        </div>
+        <div class="sheet-block">
+          <h5>Creative Skills</h5>
+          <p>Video Editing, YouTube Video Editing, Instagram Reels Editing, Thumbnail Design, Poster Design, AI Video Creation</p>
+        </div>
+        <div class="sheet-block">
+          <h5>Featured Project Concepts</h5>
+          <p><strong>CrickAuction</strong> – IPL Auction Simulator</p>
+          <p><strong>Nova AI</strong> – Personal AI Assistant</p>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
+        <button type="button" id="modal-download-resume-btn" class="btn btn-primary btn-sm">Download Resume Placeholder</button>
+        <button type="button" id="modal-print-resume-btn" class="btn btn-secondary btn-sm">Print / Save as PDF</button>
+      </div>
+    `;
+
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+
+    document
+      .getElementById('modal-download-resume-btn')
+      ?.addEventListener('click', handleDownloadResume);
+    document.getElementById('modal-print-resume-btn')?.addEventListener('click', () => {
+      const printWin = window.open('', '_blank', 'width=840,height=900');
+      if (printWin) {
+        printWin.document.write(buildPrintableResumeHtml());
+        printWin.document.close();
+        printWin.focus();
+        printWin.print();
+      }
+    });
+  }
+
+  document.querySelectorAll('[data-action="download-resume"]').forEach((btn) => {
+    btn.addEventListener('click', handleDownloadResume);
+  });
+  document.querySelectorAll('[data-action="view-resume"]').forEach((btn) => {
+    btn.addEventListener('click', handleViewResume);
+  });
+
+  // Copy Email Button
+  const copyEmailBtn = document.getElementById('copy-email-btn');
+  const contactEmailEl = document.getElementById('contact-email-text');
+  if (copyEmailBtn && contactEmailEl) {
+    copyEmailBtn.addEventListener('click', async () => {
+      const text = contactEmailEl.textContent.trim();
+      try {
+        await navigator.clipboard.writeText(text);
+        copyEmailBtn.textContent = 'Copied';
+        window.setTimeout(() => {
+          copyEmailBtn.textContent = 'Copy';
+        }, 1800);
+      } catch {
+        copyEmailBtn.textContent = 'Select';
+      }
+    });
+  }
+
+  // Contact Form Validation & Reliable Delivery (Web3Forms AJAX or Native FormSubmit POST + Gmail Fallback)
+  const contactForm = document.getElementById('contact-form');
+  const formStatus = document.getElementById('form-status');
+  const submitBtn = document.getElementById('contact-submit-btn');
+  const submitLabel = document.getElementById('contact-submit-label');
+  const honeyInput = document.getElementById('contact-honey');
+  const hiddenSubjectInput = document.getElementById('contact-hidden-subject');
+
+  function buildFallbackActions(subjectVal, formattedBody) {
+    const actionsDiv = document.createElement('div');
+    actionsDiv.className = 'status-actions';
+
+    const gmailHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+      data.brand.email
+    )}&su=${encodeURIComponent(subjectVal)}&body=${encodeURIComponent(formattedBody)}`;
+
+    const mailtoHref = `mailto:${encodeURIComponent(
+      data.brand.email
+    )}?subject=${encodeURIComponent(subjectVal)}&body=${encodeURIComponent(formattedBody)}`;
+
+    const gmailLink = document.createElement('a');
+    gmailLink.href = gmailHref;
+    gmailLink.target = '_blank';
+    gmailLink.rel = 'noopener noreferrer';
+    gmailLink.className = 'btn btn-primary btn-xs';
+    gmailLink.textContent = 'Send via Gmail';
+
+    const mailLink = document.createElement('a');
+    mailLink.href = mailtoHref;
+    mailLink.className = 'btn btn-secondary btn-xs';
+    mailLink.textContent = 'Open Mail App';
+
+    const copyMsgBtn = document.createElement('button');
+    copyMsgBtn.type = 'button';
+    copyMsgBtn.className = 'btn btn-outline btn-xs';
+    copyMsgBtn.textContent = 'Copy Message';
+    copyMsgBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(`Subject: ${subjectVal}\n${formattedBody}`);
+        copyMsgBtn.textContent = 'Message Copied!';
+      } catch {
+        copyMsgBtn.textContent = 'Copy Unavailable';
+      }
+    });
+
+    actionsDiv.appendChild(gmailLink);
+    actionsDiv.appendChild(mailLink);
+    actionsDiv.appendChild(copyMsgBtn);
+    return actionsDiv;
+  }
+
+  if (contactForm && formStatus) {
+    const fields = {
+      name: {
+        input: document.getElementById('contact-name'),
+        error: document.getElementById('error-name'),
+        validate: (v) => (v.trim().length >= 2 ? '' : 'Please enter your name (at least 2 characters).'),
+      },
+      email: {
+        input: document.getElementById('contact-email'),
+        error: document.getElementById('error-email'),
+        validate: (v) =>
+          /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())
+            ? ''
+            : 'Please enter a valid email address.',
+      },
+      subject: {
+        input: document.getElementById('contact-subject'),
+        error: document.getElementById('error-subject'),
+        validate: (v) => (v.trim().length >= 3 ? '' : 'Please enter a subject (at least 3 characters).'),
+      },
+      message: {
+        input: document.getElementById('contact-message'),
+        error: document.getElementById('error-message'),
+        validate: (v) =>
+          v.trim().length >= 10
+            ? ''
+            : 'Please enter a message (at least 10 characters).',
+      },
+    };
+
+    Object.values(fields).forEach(({ input, error, validate }) => {
+      if (!input || !error) return;
+      input.addEventListener('input', () => {
+        if (input.classList.contains('is-invalid')) {
+          const msg = validate(input.value);
+          error.textContent = msg;
+          input.classList.toggle('is-invalid', Boolean(msg));
+        }
+      });
+    });
+
+    contactForm.addEventListener('submit', async (e) => {
+      // Honeypot bot guard
+      if (honeyInput && honeyInput.value.trim() !== '') {
+        e.preventDefault();
+        return;
+      }
+
+      let hasErrors = false;
+      Object.values(fields).forEach(({ input, error, validate }) => {
+        if (!input || !error) return;
+        const msg = validate(input.value);
+        error.textContent = msg;
+        input.classList.toggle('is-invalid', Boolean(msg));
+        if (msg) hasErrors = true;
+      });
+
+      if (hasErrors) {
+        e.preventDefault();
+        formStatus.hidden = false;
+        formStatus.className = 'form-status form-status--error';
+        formStatus.textContent = 'Please fix the highlighted fields before sending.';
+        return;
+      }
+
+      const nameVal = fields.name.input.value.trim();
+      const emailVal = fields.email.input.value.trim();
+      const subjectVal = fields.subject.input.value.trim();
+      const messageVal = fields.message.input.value.trim();
+      const formattedBody = `Name: ${nameVal}\nEmail: ${emailVal}\n\n${messageVal}`;
+
+      // Web3Forms AJAX instant in-page delivery when an access key is configured in js/data.js
+      if (data.brand.web3formsAccessKey) {
+        e.preventDefault();
+        if (submitBtn) submitBtn.disabled = true;
+        if (submitLabel) submitLabel.textContent = 'Sending...';
+        formStatus.hidden = false;
+        formStatus.className = 'form-status form-status--info';
+        formStatus.textContent = `Sending your message to ${data.brand.email}...`;
+
+        const controller = new AbortController();
+        const timeoutId = window.setTimeout(() => controller.abort(), 8000);
+
+        try {
+          const w3Resp = await fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            signal: controller.signal,
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+            },
+            body: JSON.stringify({
+              access_key: data.brand.web3formsAccessKey.trim(),
+              from_name: 'KCK CHOWDARY Portfolio',
+              name: nameVal,
+              email: emailVal,
+              subject: `Portfolio Contact: ${subjectVal}`,
+              message: messageVal,
+              botcheck: false,
+            }),
+          });
+          const w3Result = await w3Resp.json().catch(() => ({}));
+          if (w3Resp.ok && w3Result.success) {
+            formStatus.className = 'form-status form-status--success';
+            formStatus.textContent = `Message sent instantly to ${data.brand.email}! Thank you for reaching out.`;
+            contactForm.reset();
+            return;
+          }
+          throw new Error(w3Result.message || `HTTP ${w3Resp.status}`);
+        } catch {
+          formStatus.className = 'form-status form-status--error';
+          formStatus.innerHTML = '';
+          const errP = document.createElement('p');
+          errP.textContent =
+            'Could not complete automatic delivery right now. Send directly via Gmail, Mail App, or Copy below:';
+          formStatus.appendChild(errP);
+          formStatus.appendChild(buildFallbackActions(subjectVal, formattedBody));
+        } finally {
+          window.clearTimeout(timeoutId);
+          if (submitBtn) submitBtn.disabled = false;
+          if (submitLabel) submitLabel.textContent = 'Send Message';
+        }
+        return;
+      }
+
+      // Default: Native FormSubmit POST in a new tab (avoids localhost CORS/AJAX hangs)
+      if (hiddenSubjectInput) {
+        hiddenSubjectInput.value = `Portfolio Contact: ${subjectVal}`;
+      }
+
+      formStatus.hidden = false;
+      formStatus.className = 'form-status form-status--success';
+      formStatus.innerHTML = '';
+      const infoP = document.createElement('p');
+      infoP.textContent =
+        `Your message has been submitted to FormSubmit for ${data.brand.email} (see the opened tab to confirm or complete one-time email activation). You can also send directly via Gmail below:`;
+      formStatus.appendChild(infoP);
+      formStatus.appendChild(buildFallbackActions(subjectVal, formattedBody));
+
+      window.setTimeout(() => {
+        contactForm.reset();
+      }, 150);
+    });
+  }
+});

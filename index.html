@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KCK CHOWDARY | CSE AI &amp; DS Student, Developer &amp; Creative Video Editor</title>
+  <meta
+    name="description"
+    content="Official portfolio of Kommi Chenna Kesava Chowdary (KCK CHOWDARY) — CSE AI &amp; DS student at Dhanalakshmi Srinivasan University, developer, and creative video editor."
+  />
+  <meta
+    name="keywords"
+    content="KCK CHOWDARY, Kommi Chenna Kesava Chowdary, CSE AI DS, Portfolio, Web Developer, Creative Video Editor, CrickAuction, Nova AI, Dhanalakshmi Srinivasan University"
+  />
+  <meta name="author" content="Kommi Chenna Kesava Chowdary (KCK CHOWDARY)" />
+  <meta name="theme-color" content="#080D18" />
+
+  <!-- Apply saved theme before paint to prevent flicker -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('kck-theme');
+        if (saved === 'carbon') saved = 'midnight';
+        if (saved === 'midnight' || saved === 'light' || saved === 'cyber') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Open Graph / Social Metadata -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="KCK CHOWDARY | Developer &amp; Creative Video Editor" />
+  <meta
+    property="og:description"
+    content="Building Digital Experiences Through Technology &amp; Creativity. Explore technical skills, creative video editing, and featured project concepts by KCK CHOWDARY."
+  />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="KCK CHOWDARY | Portfolio" />
+  <meta
+    name="twitter:description"
+    content="CSE AI &amp; DS Student | Developer | Creative Video Editor"
+  />
+
+  <!-- Inline SVG Favicon -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080D18'/%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2355C8FF'/%3E%3Cstop offset='100%25' stop-color='%238B5CF6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='22' fill='%23F8FAFC'%3EKCK%3C/text%3E%3C/svg%3E"
+  />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Modular Stylesheets -->
+  <link rel="stylesheet" href="css/variables.css?v=20.0" />
+  <link rel="stylesheet" href="css/base.css?v=20.0" />
+  <link rel="stylesheet" href="css/layout.css?v=20.0" />
+  <link rel="stylesheet" href="css/components.css?v=20.0" />
+  <link rel="stylesheet" href="css/sections.css?v=20.0" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Scroll Progress Indicator -->
+  <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+
+  <!-- Lightweight Background Canvas & Subtle Grid -->
+  <canvas id="bg-particles" class="bg-particles" aria-hidden="true"></canvas>
+  <div class="ambient-grid" aria-hidden="true"></div>
+
+  <!-- Sticky Navigation Bar -->
+  <header id="navbar" class="navbar">
+    <div class="container navbar-inner">
+      <a href="#home" class="brand-logo" aria-label="KCK CHOWDARY Home">
+        KCK <span class="logo-accent">CHOWDARY</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#home" class="nav-link active" data-section="home">Home</a>
+        <a href="#about" class="nav-link" data-section="about">About</a>
+        <a href="#education" class="nav-link" data-section="education">Education</a>
+        <a href="#skills" class="nav-link" data-section="skills">Skills</a>
+        <a href="#creative-skills" class="nav-link" data-section="creative-skills">Creative Skills</a>
+        <a href="#projects" class="nav-link" data-section="projects">Projects</a>
+        <a href="#resume" class="nav-link" data-section="resume">Resume</a>
+        <a href="#contact" class="nav-link" data-section="contact">Contact</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button
+          id="theme-toggle"
+          class="theme-switcher"
+          type="button"
+          aria-label="Switch color theme"
+          title="Switch between Midnight Dark Bento, Daylight, and Cyber themes"
+        >
+          <span class="theme-swatch" aria-hidden="true"></span>
+          <span id="theme-label">Midnight</span>
+        </button>
+
+        <a href="#contact" class="btn btn-sm btn-outline nav-cta">
+          Let's Connect
+        </a>
+
+        <button
+          id="menu-toggle"
+          class="menu-toggle"
+          type="button"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+        >
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="mobile-menu" hidden>
+      <nav class="mobile-nav" aria-label="Mobile Navigation">
+        <a href="#home" class="mobile-nav-link active" data-section="home">Home</a>
+        <a href="#about" class="mobile-nav-link" data-section="about">About</a>
+        <a href="#education" class="mobile-nav-link" data-section="education">Education</a>
+        <a href="#skills" class="mobile-nav-link" data-section="skills">Skills</a>
+        <a href="#creative-skills" class="mobile-nav-link" data-section="creative-skills">Creative Skills</a>
+        <a href="#projects" class="mobile-nav-link" data-section="projects">Projects</a>
+        <a href="#resume" class="mobile-nav-link" data-section="resume">Resume</a>
+        <a href="#contact" class="mobile-nav-link" data-section="contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- ==================== HERO SECTION ==================== -->
+    <section id="home" class="section hero-section">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="hero-badge">
+            <span class="status-pulse" aria-hidden="true"></span>
+            <span>CSE (AI &amp; DS) Student &bull; Developer &bull; Creative Video Editor</span>
+          </div>
+
+          <h1 class="hero-title">
+            Hi, I'm <span class="gradient-text">Chenna Kesava Chowdary.</span>
+          </h1>
+
+          <h2 class="hero-subtitle">
+            Building Digital Experiences Through Technology &amp; Creativity.
+          </h2>
+
+          <div class="hero-role-rotator" aria-live="polite">
+            <span class="role-prefix">&gt;_</span>
+            <span id="role-text" class="role-text">CSE AI &amp; DS Student</span>
+            <span class="role-cursor" aria-hidden="true">|</span>
+          </div>
+
+          <p class="hero-description">
+            I'm a Computer Science and Engineering student specializing in Artificial Intelligence and Data Science, passionate about programming, web development, technology, and creative video editing.
+          </p>
+
+          <div class="hero-cta-group">
+            <a href="#projects" class="btn btn-primary">
+              <span>View My Projects</span>
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M5 12h14M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+            <button type="button" class="btn btn-secondary" data-action="download-resume">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Download Resume</span>
+            </button>
+          </div>
+
+          <div class="hero-socials">
+            <a
+              href="https://github.com/kommichennakesavachowdary-prog"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="social-pill"
+              aria-label="Visit KCK CHOWDARY GitHub profile"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+              </svg>
+              <span>GitHub</span>
+            </a>
+
+            <a
+              href="https://www.linkedin.com/in/kommichennakesavachowdary"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="social-pill"
+              aria-label="Visit KCK CHOWDARY LinkedIn profile"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z" />
+              </svg>
+              <span>LinkedIn</span>
+            </a>
+
+            <a
+              href="mailto:chennakesavachowdaryy@gmail.com"
+              class="social-pill"
+              aria-label="Email KCK CHOWDARY"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="m3 7 9 6 9-6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Email</span>
+            </a>
+          </div>
+
+          <div class="hero-quick-jump" aria-label="Quick section jump">
+            <span class="quick-jump-label">Jump to:</span>
+            <a href="#about" class="quick-jump-chip">About</a>
+            <a href="#education" class="quick-jump-chip">Education</a>
+            <a href="#skills" class="quick-jump-chip">Tech Stack</a>
+            <a href="#creative-skills" class="quick-jump-chip">Creative Studio</a>
+            <a href="#projects" class="quick-jump-chip">Projects (2)</a>
+            <a href="#resume" class="quick-jump-chip">Resume</a>
+            <a href="#contact" class="quick-jump-chip">Contact</a>
+          </div>
+        </div>
+
+        <!-- Profile Photo Frame -->
+        <div class="hero-visual">
+          <div class="profile-frame">
+            <div id="profile-media" class="profile-media">
+              <img
+                id="profile-photo"
+                src="assets/images/profile.jpg?v=5.0"
+                alt="Kommi Chenna Kesava Chowdary (KCK CHOWDARY)"
+                class="profile-img"
+              />
+              <div id="profile-placeholder" class="profile-placeholder" hidden>
+                <div class="placeholder-emblem">
+                  <span class="emblem-letters">KCK</span>
+                  <span class="emblem-tag">AI &amp; DS &bull; DEV &bull; EDITOR</span>
+                </div>
+                <p class="placeholder-note">
+                  Profile Photo Placeholder<br />
+                  <small>Add <code>assets/images/profile.jpg</code> to display your photo</small>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ABOUT SECTION ==================== -->
+    <section id="about" class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">01 // Identity &amp; Background</span>
+          <h2 class="section-title">About Me</h2>
+          <p class="section-subtitle">
+            Combining Computer Science foundations with creative digital storytelling.
+          </p>
+        </div>
+
+        <div class="about-grid">
+          <div class="about-bio glass-card reveal">
+            <div class="card-accent-line" aria-hidden="true"></div>
+            <h3 class="card-heading">Kommi Chenna Kesava Chowdary</h3>
+            <p class="about-role-line">CSE AI &amp; DS Student | Developer | Creative Video Editor</p>
+            <p class="about-paragraph" style="margin-bottom:0;">
+              I'm Kommi Chenna Kesava Chowdary. I'm pursuing Computer Science and Engineering with a specialization in Artificial Intelligence and Data Science. I enjoy building digital projects, exploring new technologies, developing websites, programming, and creating engaging video content. My goal is to continuously improve my technical and creative abilities and build a successful career in the technology industry.
+            </p>
+          </div>
+
+          <div class="about-snapshot glass-card reveal">
+            <h3 class="card-heading">Profile Snapshot</h3>
+            <div class="identity-facts">
+              <div class="fact-item">
+                <span class="fact-label">Full Name</span>
+                <span class="fact-value">Kommi Chenna Kesava Chowdary</span>
+              </div>
+              <div class="fact-item">
+                <span class="fact-label">Department</span>
+                <span class="fact-value">Computer Science &amp; Engineering – AI &amp; DS</span>
+              </div>
+              <div class="fact-item">
+                <span class="fact-label">College</span>
+                <span class="fact-value">Dhanalakshmi Srinivasan University</span>
+              </div>
+              <div class="fact-item">
+                <span class="fact-label">Core Focus</span>
+                <span class="fact-value">Web Development &amp; Creative Video Editing</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== EDUCATION SECTION ==================== -->
+    <section id="education" class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">02 // Academic Background</span>
+          <h2 class="section-title">Education</h2>
+          <p class="section-subtitle">
+            Academic foundation in Computer Science and Artificial Intelligence paired with hands-on technical and creative learning.
+          </p>
+        </div>
+
+        <div class="education-grid">
+          <article class="education-highlight-card glass-card reveal">
+            <div class="edu-card-top">
+              <span class="pill-badge pill-badge--cyan">Current Pursuit</span>
+              <span class="edu-degree-code">B.Tech</span>
+            </div>
+            <h3 class="edu-degree-title">B.Tech – CSE (AI &amp; DS)</h3>
+            <p class="edu-university">Dhanalakshmi Srinivasan University</p>
+            <p class="edu-dept">
+              Department of Computer Science and Engineering – Artificial Intelligence &amp; Data Science
+            </p>
+            <div class="edu-focus-block">
+              <span class="fact-label">Primary Areas of Study &amp; Practice</span>
+              <div class="edu-focus-tags">
+                <span class="tech-tag">Python</span>
+                <span class="tech-tag">C</span>
+                <span class="tech-tag">JavaScript</span>
+                <span class="tech-tag">HTML5 &amp; CSS3</span>
+                <span class="tech-tag">Web Development</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Modern Education Timeline -->
+          <div class="education-panel glass-card reveal">
+            <h3 class="card-heading">Education Timeline</h3>
+            <div class="timeline">
+              <div class="timeline-item timeline-item--active">
+                <div class="timeline-marker" aria-hidden="true">
+                  <span class="timeline-dot"></span>
+                </div>
+                <div class="timeline-content">
+                  <span class="timeline-badge">Undergraduate Degree</span>
+                  <h4 class="timeline-title">B.Tech – CSE (AI &amp; DS)</h4>
+                  <p class="timeline-org">Dhanalakshmi Srinivasan University</p>
+                  <p class="timeline-desc">
+                    Pursuing Computer Science and Engineering with specialization in Artificial Intelligence &amp; Data Science, building strong programming and software fundamentals.
+                  </p>
+                </div>
+              </div>
+
+              <div class="timeline-item">
+                <div class="timeline-marker" aria-hidden="true">
+                  <span class="timeline-dot"></span>
+                </div>
+                <div class="timeline-content">
+                  <span class="timeline-badge">Parallel Craft</span>
+                  <h4 class="timeline-title">Web Development &amp; Programming</h4>
+                  <p class="timeline-org">Self-Driven Practice &amp; Concept Projects</p>
+                  <p class="timeline-desc">
+                    Designing responsive websites and interactive applications using HTML5, CSS3, JavaScript, Python, C, Git, GitHub, and VS Code.
+                  </p>
+                </div>
+              </div>
+
+              <div class="timeline-item">
+                <div class="timeline-marker" aria-hidden="true">
+                  <span class="timeline-dot"></span>
+                </div>
+                <div class="timeline-content">
+                  <span class="timeline-badge">Creative Media</span>
+                  <h4 class="timeline-title">Video Editing &amp; Visual Design</h4>
+                  <p class="timeline-org">YouTube &bull; Reels &bull; Thumbnails &bull; Posters &bull; AI Video</p>
+                  <p class="timeline-desc">
+                    Developing creative storytelling skills across long-form video editing, short-form reels, thumbnails, posters, and AI-assisted video creation.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TECHNICAL SKILLS SECTION ==================== -->
+    <section id="skills" class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">03 // Core Engineering Stack</span>
+          <h2 class="section-title">Technical Skills</h2>
+          <p class="section-subtitle">
+            Languages, web technologies, and developer tools I work with to build clean digital experiences.
+          </p>
+        </div>
+
+        <div id="technical-skills-grid" class="skills-categories-grid">
+          <!-- Populated cleanly from js/data.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CREATIVE SKILLS SECTION ==================== -->
+    <section id="creative-skills" class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">04 // Visual Storytelling &amp; Design</span>
+          <h2 class="section-title">Creative Skills</h2>
+          <p class="section-subtitle">
+            Blending rhythm, composition, and modern editing tools to create high-impact video and visual content.
+          </p>
+        </div>
+
+        <div id="creative-skills-grid" class="creative-skills-grid">
+          <!-- Populated cleanly from js/data.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== FEATURED PROJECTS SECTION ==================== -->
+    <section id="projects" class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">05 // Selected Works</span>
+          <h2 class="section-title">Featured Projects</h2>
+          <p class="section-subtitle">
+            Two signature project concepts showcasing interactive web architecture and AI-driven product thinking.
+          </p>
+        </div>
+
+        <div id="projects-grid" class="projects-grid">
+          <!-- Populated with ONLY CrickAuction & Nova AI from js/data.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== RESUME SECTION ==================== -->
+    <section id="resume" class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">06 // Curriculum Vitae</span>
+          <h2 class="section-title">Resume</h2>
+          <p class="section-subtitle">
+            Preview my academic background, technical stack, and creative capabilities, or download a copy.
+          </p>
+        </div>
+
+        <div class="resume-layout reveal">
+          <div class="resume-actions-card glass-card">
+            <div class="resume-badge-row">
+              <span class="pill-badge pill-badge--cyan">Resume Placeholder Active</span>
+              <span class="pill-badge">PDF Ready Slot</span>
+            </div>
+            <h3 class="card-heading">Kommi Chenna Kesava Chowdary — Resume</h3>
+            <p class="resume-note">
+              This interactive resume preview reflects verified profile details. When your finalized PDF is ready, place it at <code>assets/resume/KCK_Chowdary_Resume.pdf</code> — the Download and View buttons will automatically serve your uploaded PDF.
+            </p>
+            <div class="resume-btn-row">
+              <button type="button" class="btn btn-primary" data-action="download-resume">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>Download Resume</span>
+              </button>
+              <button type="button" class="btn btn-secondary" data-action="view-resume">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke-linecap="round" stroke-linejoin="round" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <span>View Resume</span>
+              </button>
+            </div>
+            <p id="resume-feedback" class="inline-feedback" role="status" aria-live="polite"></p>
+          </div>
+
+          <!-- Inline Resume Document Preview -->
+          <div class="resume-preview-sheet glass-card" aria-label="Resume Preview">
+            <div class="resume-sheet-header">
+              <div>
+                <h4 class="sheet-name">Kommi Chenna Kesava Chowdary</h4>
+                <p class="sheet-alias">CSE AI &amp; DS Student | Developer | Creative Video Editor</p>
+              </div>
+              <div class="sheet-contact">chennakesavachowdaryy@gmail.com</div>
+            </div>
+
+            <div class="resume-sheet-grid">
+              <div class="sheet-block">
+                <h5>Education</h5>
+                <p><strong>B.Tech – CSE (AI &amp; DS)</strong></p>
+                <p>Dhanalakshmi Srinivasan University</p>
+              </div>
+
+              <div class="sheet-block">
+                <h5>Technical Skills</h5>
+                <p><strong>Programming:</strong> Python, C, JavaScript</p>
+                <p><strong>Web:</strong> HTML5, CSS3, JavaScript</p>
+                <p><strong>Tools:</strong> Git, GitHub, VS Code</p>
+              </div>
+
+              <div class="sheet-block">
+                <h5>Creative Skills</h5>
+                <p>Video Editing, YouTube Video Editing, Instagram Reels Editing, Thumbnail Design, Poster Design, AI Video Creation</p>
+              </div>
+
+              <div class="sheet-block">
+                <h5>Featured Project Concepts</h5>
+                <p><strong>CrickAuction</strong> – IPL Auction Simulator</p>
+                <p><strong>Nova AI</strong> – Personal AI Assistant</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CONTACT SECTION ==================== -->
+    <section id="contact" class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">07 // Get In Touch</span>
+          <h2 class="section-title">Let's Connect</h2>
+          <p class="section-subtitle">
+            Open to technology collaborations, internships, web development discussions, and creative video editing projects.
+          </p>
+        </div>
+
+        <div class="contact-grid">
+          <div class="contact-info glass-card reveal">
+            <h3 class="card-heading">Direct Channels</h3>
+            <p class="contact-intro">
+              Reach out via GitHub or LinkedIn, or use the contact form to compose a message.
+            </p>
+
+            <div class="contact-links-list">
+              <a
+                href="https://github.com/kommichennakesavachowdary-prog"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="contact-channel-card"
+              >
+                <span class="channel-icon" aria-hidden="true">GH</span>
+                <div>
+                  <span class="channel-label">GitHub</span>
+                  <span class="channel-value">github.com/kommichennakesavachowdary-prog</span>
+                </div>
+              </a>
+
+              <a
+                href="https://www.linkedin.com/in/kommichennakesavachowdary"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="contact-channel-card"
+              >
+                <span class="channel-icon channel-icon--cyan" aria-hidden="true">IN</span>
+                <div>
+                  <span class="channel-label">LinkedIn</span>
+                  <span class="channel-value">linkedin.com/in/kommichennakesavachowdary</span>
+                </div>
+              </a>
+
+              <div class="contact-channel-card contact-channel-card--static">
+                <span class="channel-icon" aria-hidden="true">@</span>
+                <div class="channel-email-wrap">
+                  <span class="channel-label">Email</span>
+                  <a
+                    id="contact-email-text"
+                    href="mailto:chennakesavachowdaryy@gmail.com"
+                    class="channel-value channel-link"
+                  >chennakesavachowdaryy@gmail.com</a>
+                </div>
+                <div class="channel-actions">
+                  <a
+                    href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=chennakesavachowdaryy@gmail.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-xs btn-outline"
+                    aria-label="Compose email in Gmail"
+                  >
+                    Gmail
+                  </a>
+                  <button
+                    type="button"
+                    id="copy-email-btn"
+                    class="btn btn-xs btn-outline"
+                    aria-label="Copy email address"
+                  >
+                    Copy
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="contact-form-col reveal">
+            <form
+              id="contact-form"
+              class="contact-form glass-card"
+              action="https://api.web3forms.com/submit"
+              method="POST"
+              novalidate
+            >
+            <h3 class="card-heading">Send a Message</h3>
+            <input
+              type="text"
+              id="contact-honey"
+              name="botcheck"
+              style="display:none"
+              tabindex="-1"
+              autocomplete="off"
+              aria-hidden="true"
+            />
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="contact-name">Name <span aria-hidden="true">*</span></label>
+                <input
+                  type="text"
+                  id="contact-name"
+                  name="name"
+                  placeholder="Your full name"
+                  autocomplete="name"
+                  required
+                />
+                <span class="field-error" id="error-name" aria-live="polite"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="contact-email">Email <span aria-hidden="true">*</span></label>
+                <input
+                  type="email"
+                  id="contact-email"
+                  name="email"
+                  placeholder="you@example.com"
+                  autocomplete="email"
+                  required
+                />
+                <span class="field-error" id="error-email" aria-live="polite"></span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="contact-subject">Subject <span aria-hidden="true">*</span></label>
+              <input
+                type="text"
+                id="contact-subject"
+                name="subject"
+                placeholder="Project collaboration, internship, or video editing inquiry"
+                required
+              />
+              <span class="field-error" id="error-subject" aria-live="polite"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="contact-message">Message <span aria-hidden="true">*</span></label>
+              <textarea
+                id="contact-message"
+                name="message"
+                rows="4"
+                placeholder="Write your message here..."
+                required
+              ></textarea>
+              <span class="field-error" id="error-message" aria-live="polite"></span>
+            </div>
+
+            <div class="form-footer">
+              <button type="submit" id="contact-submit-btn" class="btn btn-primary">
+                <span id="contact-submit-label">Send Message</span>
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <p class="form-disclaimer">
+                Delivers directly to <code>chennakesavachowdaryy@gmail.com</code> (with Gmail &amp; mail app fallback).
+              </p>
+            </div>
+
+            <div id="form-status" class="form-status" role="status" aria-live="polite" hidden></div>
+            </form>
+
+            <p class="form-inbox-note">
+              <strong>Note:</strong> If you don't see the message or confirmation in your Primary Gmail inbox, please check your <strong>Spam</strong> or <strong>Promotions</strong> tab.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a href="#home" class="brand-logo">KCK <span class="logo-accent">CHOWDARY</span></a>
+        <p class="footer-tagline">
+          Kommi Chenna Kesava Chowdary<br />
+          CSE AI &amp; DS Student | Developer | Creative Video Editor
+        </p>
+      </div>
+
+      <div class="footer-links">
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#education">Education</a>
+        <a href="#skills">Skills</a>
+        <a href="#creative-skills">Creative Skills</a>
+        <a href="#projects">Projects</a>
+        <a href="#resume">Resume</a>
+        <a href="#contact">Contact</a>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; <span id="current-year"></span> Kommi Chenna Kesava Chowdary. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Back To Top Button -->
+  <button
+    id="back-to-top"
+    class="back-to-top"
+    type="button"
+    aria-label="Back to top"
+    hidden
+  >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M18 15l-6-6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </button>
+
+  <!-- ==================== MODALS ==================== -->
+  <div id="project-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title" hidden>
+    <div class="modal-backdrop" data-close-modal="project-modal"></div>
+    <div class="modal-dialog glass-card">
+      <button type="button" class="modal-close" data-close-modal="project-modal" aria-label="Close modal">&times;</button>
+      <div id="project-modal-body"></div>
+    </div>
+  </div>
+
+  <div id="resume-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="resume-modal-title" hidden>
+    <div class="modal-backdrop" data-close-modal="resume-modal"></div>
+    <div class="modal-dialog modal-dialog--wide glass-card">
+      <button type="button" class="modal-close" data-close-modal="resume-modal" aria-label="Close modal">&times;</button>
+      <div id="resume-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/data.js?v=20.0" defer></script>
+  <script src="js/particles.js?v=20.0" defer></script>
+  <script src="js/animations.js?v=20.0" defer></script>
+  <script src="js/components.js?v=20.0" defer></script>
+  <script src="js/main.js?v=20.0" defer></script>
+</body>
+</html>
