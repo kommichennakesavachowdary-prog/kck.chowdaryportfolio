@@ -688,7 +688,11 @@ document.addEventListener('DOMContentLoaded', () => {
       formStatus.textContent = `Sending your message to ${data.brand.email}...`;
 
       const controller = new AbortController();
-      const timeoutId = window.setTimeout(() => controller.abort(), 45000);
+      const timeoutId = window.setTimeout(() => controller.abort(), 90000);
+      const slowHintId = window.setTimeout(() => {
+        if (!formStatus.classList.contains('form-status--info')) return;
+        formStatus.textContent = `Delivering your message to ${data.brand.email} (mail relay can take up to 60 seconds, please keep this tab open)...`;
+      }, 4500);
       const useWeb3Forms = data.brand.contactProvider === 'web3forms' && data.brand.web3formsAccessKey;
 
       try {
@@ -730,7 +734,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (isSuccess) {
           formStatus.className = 'form-status form-status--success';
-          formStatus.textContent = `Message sent instantly to ${data.brand.email}! Thank you for reaching out.`;
+          formStatus.textContent = `Message sent successfully to ${data.brand.email}! Thank you for reaching out.`;
           contactForm.reset();
           return;
         }
@@ -757,6 +761,7 @@ document.addEventListener('DOMContentLoaded', () => {
         formStatus.appendChild(buildFallbackActions(subjectVal, formattedBody));
       } finally {
         window.clearTimeout(timeoutId);
+        window.clearTimeout(slowHintId);
         if (submitBtn) submitBtn.disabled = false;
         if (submitLabel) submitLabel.textContent = 'Send Message';
       }
