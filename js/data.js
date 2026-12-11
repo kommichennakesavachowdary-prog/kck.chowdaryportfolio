@@ -15,7 +15,7 @@ window.PORTFOLIO_DATA = {
     linkedin: 'https://www.linkedin.com/in/kommichennakesavachowdary',
     email: 'kommichennakesavachowdary@gmail.com',
     // Instant in-page email delivery via Web3Forms
-    web3formsAccessKey: 'fd43892d-2361-4c31-b36a-94a6406c63ae',
+    web3formsAccessKey: '06739f08-b51c-47bd-8bbf-a786e024dde1',
     profilePhotoPath: 'assets/images/profile.jpg',
     resumePdfPath: 'assets/resume/KCK_Chowdary_Resume.pdf',
     resumePreviewPath: 'assets/resume/KCK_Chowdary_Resume_Preview.jpg',
