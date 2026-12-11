@@ -13,7 +13,7 @@ window.PORTFOLIO_DATA = {
     department: 'Computer Science and Engineering – Artificial Intelligence & Data Science',
     github: 'https://github.com/kommichennakesavachowdary-prog',
     linkedin: 'https://www.linkedin.com/in/kommichennakesavachowdary',
-    email: 'chennakesavachowdaryy@gmail.com',
+    email: 'kommichennakesavachowdary@gmail.com',
     // Instant in-page email delivery via Web3Forms
     web3formsAccessKey: 'fd43892d-2361-4c31-b36a-94a6406c63ae',
     profilePhotoPath: 'assets/images/profile.jpg',

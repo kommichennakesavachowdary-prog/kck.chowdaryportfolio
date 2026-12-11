@@ -14,7 +14,7 @@ A futuristic, responsive personal portfolio website for **Kommi Chenna Kesava Ch
   - **01: CrickAuction – IPL Auction Simulator**
   - **02: Nova AI – Personal AI Assistant**
 - **Resume Section:** Interactive inline resume preview, full modal viewer with print-to-PDF support, and downloadable placeholder resume until your PDF is uploaded.
-- **Contact Section ("Let's Connect"):** Client-side form validation with instant in-page Web3Forms delivery to `chennakesavachowdaryy@gmail.com`, plus Gmail, mail app, and copy fallbacks alongside GitHub and LinkedIn links.
+- **Contact Section ("Let's Connect"):** Client-side form validation with instant in-page Web3Forms delivery, plus Gmail (`kommichennakesavachowdary@gmail.com`), mail app, and copy fallbacks alongside GitHub and LinkedIn links.
 
 ## Project Structure
 
@@ -55,7 +55,7 @@ All configurable content lives in `js/data.js`:
    - Save your PDF as `assets/resume/KCK_Chowdary_Resume.pdf`.
    - In `js/data.js`, set `resumePdfPath: 'assets/resume/KCK_Chowdary_Resume.pdf'`.
 3. **Contact Email:**
-   - Configured as `chennakesavachowdaryy@gmail.com` in `index.html` and `js/data.js` (`email`).
+   - Configured as `kommichennakesavachowdary@gmail.com` in `index.html` and `js/data.js` (`email`).
    - Optionally integrate a backend or service like Formspree / EmailJS in `js/main.js`.
 4. **Add Live Project URLs:**
    - When CrickAuction or Nova AI is deployed, add its URL to `demoUrl` in `js/data.js` to display the Live Demo button automatically.
