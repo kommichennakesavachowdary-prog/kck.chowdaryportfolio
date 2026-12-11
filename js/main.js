@@ -679,27 +679,25 @@ document.addEventListener('DOMContentLoaded', () => {
       const messageVal = fields.message.input.value.trim();
       const formattedBody = `Name: ${nameVal}\nEmail: ${emailVal}\n\n${messageVal}`;
 
-      // Web3Forms AJAX instant in-page delivery when an access key is configured in js/data.js
-      if (data.brand.web3formsAccessKey) {
-        e.preventDefault();
-        if (submitBtn) submitBtn.disabled = true;
-        if (submitLabel) submitLabel.textContent = 'Sending...';
-        formStatus.hidden = false;
-        formStatus.className = 'form-status form-status--info';
-        formStatus.textContent = `Sending your message to ${data.brand.email}...`;
+      // Direct AJAX delivery to data.brand.email (FormSubmit by default, or Web3Forms if selected)
+      e.preventDefault();
+      if (submitBtn) submitBtn.disabled = true;
+      if (submitLabel) submitLabel.textContent = 'Sending...';
+      formStatus.hidden = false;
+      formStatus.className = 'form-status form-status--info';
+      formStatus.textContent = `Sending your message to ${data.brand.email}...`;
 
-        const controller = new AbortController();
-        const timeoutId = window.setTimeout(() => controller.abort(), 8000);
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 12000);
+      const useWeb3Forms = data.brand.contactProvider === 'web3forms' && data.brand.web3formsAccessKey;
 
-        try {
-          const w3Resp = await fetch('https://api.web3forms.com/submit', {
-            method: 'POST',
-            signal: controller.signal,
-            headers: {
-              'Content-Type': 'application/json',
-              Accept: 'application/json',
-            },
-            body: JSON.stringify({
+      try {
+        const endpoint = useWeb3Forms
+          ? 'https://api.web3forms.com/submit'
+          : `https://formsubmit.co/ajax/${encodeURIComponent(data.brand.email)}`;
+
+        const payload = useWeb3Forms
+          ? {
               access_key: data.brand.web3formsAccessKey.trim(),
               from_name: 'KCK CHOWDARY Portfolio',
               name: nameVal,
@@ -707,49 +705,61 @@ document.addEventListener('DOMContentLoaded', () => {
               subject: `Portfolio Contact: ${subjectVal}`,
               message: messageVal,
               botcheck: false,
-            }),
-          });
-          const w3Result = await w3Resp.json().catch(() => ({}));
-          if (w3Resp.ok && w3Result.success) {
-            formStatus.className = 'form-status form-status--success';
-            formStatus.textContent = `Message sent instantly to ${data.brand.email}! Thank you for reaching out.`;
-            contactForm.reset();
-            return;
-          }
-          throw new Error(w3Result.message || `HTTP ${w3Resp.status}`);
-        } catch {
-          formStatus.className = 'form-status form-status--error';
-          formStatus.innerHTML = '';
-          const errP = document.createElement('p');
-          errP.textContent =
-            'Could not complete automatic delivery right now. Send directly via Gmail, Mail App, or Copy below:';
-          formStatus.appendChild(errP);
-          formStatus.appendChild(buildFallbackActions(subjectVal, formattedBody));
-        } finally {
-          window.clearTimeout(timeoutId);
-          if (submitBtn) submitBtn.disabled = false;
-          if (submitLabel) submitLabel.textContent = 'Send Message';
+            }
+          : {
+              name: nameVal,
+              email: emailVal,
+              _subject: `Portfolio Contact: ${subjectVal}`,
+              subject: subjectVal,
+              message: messageVal,
+              _template: 'table',
+              _replyto: emailVal,
+            };
+
+        const resp = await fetch(endpoint, {
+          method: 'POST',
+          signal: controller.signal,
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify(payload),
+        });
+        const result = await resp.json().catch(() => ({}));
+        const isSuccess = resp.ok && (result.success === true || result.success === 'true');
+
+        if (isSuccess) {
+          formStatus.className = 'form-status form-status--success';
+          formStatus.textContent = `Message sent instantly to ${data.brand.email}! Thank you for reaching out.`;
+          contactForm.reset();
+          return;
         }
-        return;
+
+        const serverMsg = String(result.message || '');
+        if (/activat/i.test(serverMsg)) {
+          formStatus.className = 'form-status form-status--info';
+          formStatus.innerHTML = '';
+          const actP = document.createElement('p');
+          actP.textContent = `One-time email activation required: FormSubmit just sent an "Activate Form" link to ${data.brand.email} (check Primary, Spam, or Promotions). Click it once, then resend, or use a quick option below:`;
+          formStatus.appendChild(actP);
+          formStatus.appendChild(buildFallbackActions(subjectVal, formattedBody));
+          return;
+        }
+
+        throw new Error(serverMsg || `HTTP ${resp.status}`);
+      } catch {
+        formStatus.className = 'form-status form-status--error';
+        formStatus.innerHTML = '';
+        const errP = document.createElement('p');
+        errP.textContent =
+          'Could not complete automatic delivery right now. Send directly via Gmail, Mail App, or Copy below:';
+        formStatus.appendChild(errP);
+        formStatus.appendChild(buildFallbackActions(subjectVal, formattedBody));
+      } finally {
+        window.clearTimeout(timeoutId);
+        if (submitBtn) submitBtn.disabled = false;
+        if (submitLabel) submitLabel.textContent = 'Send Message';
       }
-
-      // Default: Native FormSubmit POST in a new tab (avoids localhost CORS/AJAX hangs)
-      if (hiddenSubjectInput) {
-        hiddenSubjectInput.value = `Portfolio Contact: ${subjectVal}`;
-      }
-
-      formStatus.hidden = false;
-      formStatus.className = 'form-status form-status--success';
-      formStatus.innerHTML = '';
-      const infoP = document.createElement('p');
-      infoP.textContent =
-        `Your message has been submitted to FormSubmit for ${data.brand.email} (see the opened tab to confirm or complete one-time email activation). You can also send directly via Gmail below:`;
-      formStatus.appendChild(infoP);
-      formStatus.appendChild(buildFallbackActions(subjectVal, formattedBody));
-
-      window.setTimeout(() => {
-        contactForm.reset();
-      }, 150);
     });
   }
 });
