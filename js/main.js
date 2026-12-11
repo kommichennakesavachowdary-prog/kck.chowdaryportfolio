@@ -688,7 +688,7 @@ document.addEventListener('DOMContentLoaded', () => {
       formStatus.textContent = `Sending your message to ${data.brand.email}...`;
 
       const controller = new AbortController();
-      const timeoutId = window.setTimeout(() => controller.abort(), 12000);
+      const timeoutId = window.setTimeout(() => controller.abort(), 45000);
       const useWeb3Forms = data.brand.contactProvider === 'web3forms' && data.brand.web3formsAccessKey;
 
       try {
