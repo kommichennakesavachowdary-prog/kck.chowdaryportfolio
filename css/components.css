@@ -207,6 +207,12 @@
   max-width: 820px;
 }
 
+.modal-dialog--cert {
+  max-width: 980px;
+  display: flex;
+  flex-direction: column;
+}
+
 @keyframes modalPop {
   from {
     opacity: 0;

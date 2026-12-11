@@ -17,8 +17,8 @@ window.PORTFOLIO_DATA = {
     // Instant in-page email delivery via Web3Forms
     web3formsAccessKey: 'fd43892d-2361-4c31-b36a-94a6406c63ae',
     profilePhotoPath: 'assets/images/profile.jpg',
-    // Set to 'assets/resume/KCK_Chowdary_Resume.pdf' after adding your PDF resume
-    resumePdfPath: '',
+    resumePdfPath: 'assets/resume/KCK_Chowdary_Resume.pdf',
+    resumePreviewPath: 'assets/resume/KCK_Chowdary_Resume_Preview.jpg',
   },
 
   roles: [

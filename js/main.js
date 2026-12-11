@@ -64,10 +64,123 @@ document.addEventListener('DOMContentLoaded', () => {
   components.renderCreativeSkills(data.creativeSkills);
   components.renderProjects(data.projects);
 
+  // Certifications Section Initialization (Filters, Search, Viewer)
+  const certData = window.PORTFOLIO_CERTIFICATES;
+  const certFiltersEl = document.getElementById('cert-filters');
+  const certSearchInput = document.getElementById('cert-search');
+  const certSearchClearBtn = document.getElementById('cert-search-clear');
+  const certTotalEl = document.getElementById('cert-total-count');
+  const certStatusEl = document.getElementById('cert-results-status');
+  const certEmptyEl = document.getElementById('cert-empty-state');
+  const certResetBtn = document.getElementById('cert-reset-filters-btn');
+  let activeCertFilter = 'All';
+  let certSearchQuery = '';
+
+  function updateCertificationsView(shouldRevealNow) {
+    if (!certData || !Array.isArray(certData.items)) return;
+
+    const allItems = certData.items;
+    if (certTotalEl) certTotalEl.textContent = String(allItems.length);
+
+    const query = certSearchQuery.trim().toLowerCase();
+    const filtered = allItems.filter((item) => {
+      const matchesCategory =
+        activeCertFilter === 'All' ||
+        (Array.isArray(item.filterCategories) && item.filterCategories.includes(activeCertFilter));
+      if (!matchesCategory) return false;
+      if (!query) return true;
+      const haystack = `${item.title} ${item.organization} ${item.date} ${item.badge} ${(item.filterCategories || []).join(' ')}`.toLowerCase();
+      return haystack.includes(query);
+    });
+
+    components.renderCertifications(filtered);
+
+    if (certEmptyEl) {
+      certEmptyEl.hidden = filtered.length > 0;
+    }
+    if (certSearchClearBtn) {
+      certSearchClearBtn.hidden = query.length === 0;
+    }
+    if (certStatusEl) {
+      if (activeCertFilter === 'All' && !query) {
+        certStatusEl.textContent = `Showing ${filtered.length} of ${allItems.length} certificates`;
+      } else if (activeCertFilter !== 'All' && !query) {
+        certStatusEl.textContent = `Showing ${filtered.length} of ${allItems.length} certificates in ${activeCertFilter}`;
+      } else {
+        certStatusEl.textContent = `Showing ${filtered.length} matching certificate${filtered.length === 1 ? '' : 's'}`;
+      }
+    }
+
+    if (shouldRevealNow) {
+      animations.revealSectionImmediately('certifications');
+    } else {
+      animations.observeReveals();
+    }
+  }
+
+  if (certData && certFiltersEl) {
+    const filterList = certData.filters || ['All'];
+    certFiltersEl.innerHTML = filterList
+      .map(
+        (cat) => `
+      <button
+        type="button"
+        class="cert-filter-btn ${cat === activeCertFilter ? 'is-active' : ''}"
+        data-cert-filter="${cat}"
+        aria-pressed="${cat === activeCertFilter ? 'true' : 'false'}"
+      >${cat}</button>
+    `
+      )
+      .join('');
+
+    certFiltersEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-cert-filter]');
+      if (!btn) return;
+      activeCertFilter = btn.getAttribute('data-cert-filter') || 'All';
+      certFiltersEl.querySelectorAll('.cert-filter-btn').forEach((el) => {
+        const isSelected = el.getAttribute('data-cert-filter') === activeCertFilter;
+        el.classList.toggle('is-active', isSelected);
+        el.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+      });
+      updateCertificationsView(true);
+    });
+
+    if (certSearchInput) {
+      certSearchInput.addEventListener('input', () => {
+        certSearchQuery = certSearchInput.value;
+        updateCertificationsView(true);
+      });
+    }
+
+    if (certSearchClearBtn && certSearchInput) {
+      certSearchClearBtn.addEventListener('click', () => {
+        certSearchInput.value = '';
+        certSearchQuery = '';
+        updateCertificationsView(true);
+        certSearchInput.focus();
+      });
+    }
+
+    if (certResetBtn) {
+      certResetBtn.addEventListener('click', () => {
+        activeCertFilter = 'All';
+        certSearchQuery = '';
+        if (certSearchInput) certSearchInput.value = '';
+        certFiltersEl.querySelectorAll('.cert-filter-btn').forEach((el) => {
+          const isAll = el.getAttribute('data-cert-filter') === 'All';
+          el.classList.toggle('is-active', isAll);
+          el.setAttribute('aria-pressed', isAll ? 'true' : 'false');
+        });
+        updateCertificationsView(true);
+      });
+    }
+
+    updateCertificationsView(false);
+  }
+
   // Initialize Animations & Scroll Tracking
   animations.observeReveals();
   animations.initActiveNavTracking();
-  animations.initRoleRotator(data.roles);
 
   // Sticky Navbar, Scroll Progress Bar & Back-to-Top
   const navbar = document.getElementById('navbar');
@@ -147,13 +260,21 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
+    const certBtn = e.target.closest('[data-cert-id]');
+    if (certBtn && certData && Array.isArray(certData.items)) {
+      const certId = certBtn.getAttribute('data-cert-id');
+      const cert = certData.items.find((c) => c.id === certId);
+      components.openCertificateModal(cert);
+      return;
+    }
+
     const closeTarget = e.target.closest('[data-close-modal]');
     if (closeTarget) {
       closeModal(closeTarget.getAttribute('data-close-modal'));
     }
   });
 
-  // Escape to close Modals/Menu
+  // Escape to close Modals/Menu & +/-/0 Zoom inside Certificate Modal
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       document.querySelectorAll('.modal:not([hidden])').forEach((m) => {
@@ -161,6 +282,21 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       document.body.style.overflow = '';
       setMobileMenuOpen(false);
+      return;
+    }
+
+    const certModal = document.getElementById('certificate-modal');
+    if (certModal && !certModal.hidden) {
+      if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        components.adjustCertificateZoom(0.25);
+      } else if (e.key === '-' || e.key === '_') {
+        e.preventDefault();
+        components.adjustCertificateZoom(-0.25);
+      } else if (e.key === '0') {
+        e.preventDefault();
+        components.resetCertificateZoom();
+      }
     }
   });
 
@@ -252,6 +388,89 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!modal || !body) return;
 
     const b = data.brand;
+
+    if (b.resumePdfPath) {
+      let resumeZoom = 1;
+      const previewSrc = b.resumePreviewPath || '';
+
+      body.innerHTML = `
+        <div class="cert-modal-header">
+          <div class="cert-modal-meta">
+            <span class="pill-badge pill-badge--cyan">Official Resume</span>
+            <span class="tech-tag">PDF Document</span>
+          </div>
+          <h3 id="resume-modal-title" class="card-heading">${b.fullName}</h3>
+          <p class="cert-modal-sub">B.Tech – Artificial Intelligence &amp; Data Science &bull; Dhanalakshmi Srinivasan University</p>
+        </div>
+
+        <div class="cert-viewer-toolbar">
+          <div class="cert-zoom-controls" role="group" aria-label="Resume zoom controls">
+            <button type="button" id="resume-zoom-out" class="btn btn-xs btn-outline" aria-label="Zoom out">&minus;</button>
+            <span id="resume-zoom-level" class="cert-zoom-readout" aria-live="polite">100%</span>
+            <button type="button" id="resume-zoom-in" class="btn btn-xs btn-outline" aria-label="Zoom in">+</button>
+            <button type="button" id="resume-zoom-reset" class="btn btn-xs btn-outline">Reset</button>
+          </div>
+
+          <div class="cert-modal-downloads">
+            <a
+              href="${b.resumePdfPath}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-secondary btn-sm"
+            >Open Original PDF</a>
+            <a
+              href="${b.resumePdfPath}"
+              download="KCK_Chowdary_Resume.pdf"
+              class="btn btn-primary btn-sm"
+            >Download Resume PDF</a>
+          </div>
+        </div>
+
+        <div id="resume-viewer-stage" class="cert-viewer-stage" tabindex="0" aria-label="Resume preview">
+          ${
+            previewSrc
+              ? `<img
+                  id="resume-modal-img"
+                  src="${previewSrc}"
+                  alt="${b.fullName} Resume"
+                  class="cert-modal-img"
+                />`
+              : `<iframe src="${b.resumePdfPath}#view=FitH" title="${b.fullName} Resume" style="width:100%;height:60vh;border:0;border-radius:6px;background:#fff;"></iframe>`
+          }
+        </div>
+      `;
+
+      modal.hidden = false;
+      document.body.style.overflow = 'hidden';
+
+      const applyResumeZoom = (nextZoom) => {
+        resumeZoom = Math.min(2.5, Math.max(0.75, Math.round(nextZoom * 100) / 100));
+        const img = document.getElementById('resume-modal-img');
+        const readout = document.getElementById('resume-zoom-level');
+        const outBtn = document.getElementById('resume-zoom-out');
+        const inBtn = document.getElementById('resume-zoom-in');
+        const stage = document.getElementById('resume-viewer-stage');
+
+        if (img) {
+          img.style.width = `${Math.round(resumeZoom * 100)}%`;
+          img.classList.toggle('is-zoomed', resumeZoom > 1);
+        }
+        if (readout) readout.textContent = `${Math.round(resumeZoom * 100)}%`;
+        if (outBtn) outBtn.disabled = resumeZoom <= 0.75;
+        if (inBtn) inBtn.disabled = resumeZoom >= 2.5;
+        if (stage) stage.classList.toggle('is-zoomed', resumeZoom > 1);
+      };
+
+      applyResumeZoom(1);
+      document.getElementById('resume-zoom-out')?.addEventListener('click', () => applyResumeZoom(resumeZoom - 0.25));
+      document.getElementById('resume-zoom-in')?.addEventListener('click', () => applyResumeZoom(resumeZoom + 0.25));
+      document.getElementById('resume-zoom-reset')?.addEventListener('click', () => applyResumeZoom(1));
+      document.getElementById('resume-modal-img')?.addEventListener('click', () => {
+        applyResumeZoom(resumeZoom === 1 ? 1.5 : 1);
+      });
+      return;
+    }
+
     body.innerHTML = `
       <span class="pill-badge pill-badge--cyan">Resume Preview</span>
       <h3 id="resume-modal-title" class="card-heading" style="margin-top:0.85rem;">${b.fullName}</h3>
