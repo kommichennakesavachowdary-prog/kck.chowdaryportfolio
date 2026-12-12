@@ -688,13 +688,13 @@ document.addEventListener('DOMContentLoaded', () => {
       formStatus.textContent = `Sending your message to ${data.brand.email}...`;
 
       const controller = new AbortController();
-      const timeoutId = window.setTimeout(() => controller.abort(), 95000);
+      const timeoutId = window.setTimeout(() => controller.abort(), 150000);
       const slowHintId = window.setTimeout(() => {
         if (!formStatus.classList.contains('form-status--info')) return;
         formStatus.textContent =
           data.brand.contactProvider === 'web3forms'
             ? `Sending your message to ${data.brand.email}...`
-            : `Delivering your message to ${data.brand.email} (mail relay can take up to 60 seconds, please keep this tab open)...`;
+            : `Delivering your message to ${data.brand.email} (FormSubmit relay can take 30–90 seconds, please keep this tab open)...`;
       }, 4500);
 
       async function postJson(url, bodyObj, signal) {
@@ -781,8 +781,8 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         }
 
-        // 3. Automatic Web3Forms failover
-        if (!delivered && data.brand.web3formsAccessKey) {
+        // 3. Explicit Web3Forms path (only when selected as contactProvider)
+        if (!delivered && data.brand.contactProvider === 'web3forms' && data.brand.web3formsAccessKey) {
           const w3Controller = new AbortController();
           const w3Timeout = window.setTimeout(() => w3Controller.abort(), 15000);
           try {
