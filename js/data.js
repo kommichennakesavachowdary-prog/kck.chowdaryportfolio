@@ -14,7 +14,7 @@ window.PORTFOLIO_DATA = {
     github: 'https://github.com/kommichennakesavachowdary-prog',
     linkedin: 'https://www.linkedin.com/in/kommichennakesavachowdary',
     email: 'kommichennakesavachowdary@gmail.com',
-    contactProvider: 'formsubmit',
+    contactProvider: 'web3forms',
     formspreeEndpoint: '',
     web3formsAccessKey: '06739f08-b51c-47bd-8bbf-a786e024dde1',
     profilePhotoPath: 'assets/images/profile.jpg',

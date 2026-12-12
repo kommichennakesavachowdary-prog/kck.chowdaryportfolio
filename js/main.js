@@ -691,7 +691,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const timeoutId = window.setTimeout(() => controller.abort(), 95000);
       const slowHintId = window.setTimeout(() => {
         if (!formStatus.classList.contains('form-status--info')) return;
-        formStatus.textContent = `Delivering your message to ${data.brand.email} (mail relay can take up to 60 seconds, please keep this tab open)...`;
+        formStatus.textContent =
+          data.brand.contactProvider === 'web3forms'
+            ? `Sending your message to ${data.brand.email}...`
+            : `Delivering your message to ${data.brand.email} (mail relay can take up to 60 seconds, please keep this tab open)...`;
       }, 4500);
 
       async function postJson(url, bodyObj, signal) {
@@ -790,9 +793,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 from_name: 'KCK CHOWDARY Portfolio',
                 name: nameVal,
                 email: emailVal,
+                replyto: emailVal,
                 subject: `Portfolio Contact: ${subjectVal}`,
                 message: messageVal,
-                botcheck: false,
               },
               w3Controller.signal
             );
