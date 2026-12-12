@@ -692,9 +692,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const slowHintId = window.setTimeout(() => {
         if (!formStatus.classList.contains('form-status--info')) return;
         formStatus.textContent =
-          data.brand.contactProvider === 'web3forms'
-            ? `Sending your message to ${data.brand.email}...`
-            : `Delivering your message to ${data.brand.email} (FormSubmit relay can take 30–90 seconds, please keep this tab open)...`;
+          data.brand.contactProvider === 'formsubmit'
+            ? `Delivering your message to ${data.brand.email} (FormSubmit relay can take 30–90 seconds, please keep this tab open)...`
+            : `Still sending your message to ${data.brand.email}...`;
       }, 4500);
 
       async function postJson(url, bodyObj, signal) {
@@ -729,7 +729,9 @@ document.addEventListener('DOMContentLoaded', () => {
               {
                 name: nameVal,
                 email: emailVal,
+                _replyto: emailVal,
                 _subject: `Portfolio Contact: ${subjectVal}`,
+                subject: subjectVal,
                 message: messageVal,
               },
               fsController.signal
@@ -748,8 +750,8 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         }
 
-        // 2. FormSubmit path (lean payload for faster relay)
-        const formSubmitEnabled = !delivered && data.brand.contactProvider !== 'web3forms';
+        // 2. FormSubmit path (when configured as active provider)
+        const formSubmitEnabled = !delivered && data.brand.contactProvider === 'formsubmit';
         if (formSubmitEnabled) {
           try {
             const fsRes = await postJson(
