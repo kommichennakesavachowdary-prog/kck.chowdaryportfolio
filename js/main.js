@@ -705,16 +705,49 @@ document.addEventListener('DOMContentLoaded', () => {
           body: JSON.stringify(bodyObj),
         });
         const result = await resp.json().catch(() => ({}));
-        const ok = resp.ok && (result.success === true || result.success === 'true');
+        const ok =
+          resp.ok &&
+          (result.ok === true || result.success === true || result.success === 'true');
         return { ok, status: resp.status, result };
       }
 
       try {
         let delivered = false;
         let lastMessage = '';
-        const formSubmitFirst = data.brand.contactProvider !== 'web3forms';
+        const formspreeUrl = (data.brand.formspreeEndpoint || '').trim();
 
-        if (formSubmitFirst) {
+        // 1. Primary fast path (< 1s): Formspree when configured
+        if (formspreeUrl) {
+          const fsController = new AbortController();
+          const fsTimeout = window.setTimeout(() => fsController.abort(), 15000);
+          try {
+            const spRes = await postJson(
+              formspreeUrl,
+              {
+                name: nameVal,
+                email: emailVal,
+                _subject: `Portfolio Contact: ${subjectVal}`,
+                message: messageVal,
+              },
+              fsController.signal
+            );
+            if (spRes.ok) {
+              delivered = true;
+            } else {
+              lastMessage = String(
+                spRes.result.error || spRes.result.message || `HTTP ${spRes.status}`
+              );
+            }
+          } catch (spErr) {
+            lastMessage = spErr && spErr.name === 'AbortError' ? 'Request timed out' : (spErr && spErr.message) || '';
+          } finally {
+            window.clearTimeout(fsTimeout);
+          }
+        }
+
+        // 2. FormSubmit path (lean payload for faster relay)
+        const formSubmitEnabled = !delivered && data.brand.contactProvider !== 'web3forms';
+        if (formSubmitEnabled) {
           try {
             const fsRes = await postJson(
               `https://formsubmit.co/ajax/${encodeURIComponent(data.brand.email)}`,
@@ -722,10 +755,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 name: nameVal,
                 email: emailVal,
                 _subject: `Portfolio Contact: ${subjectVal}`,
-                subject: subjectVal,
                 message: messageVal,
-                _template: 'table',
-                _replyto: emailVal,
               },
               controller.signal
             );
@@ -748,6 +778,7 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         }
 
+        // 3. Automatic Web3Forms failover
         if (!delivered && data.brand.web3formsAccessKey) {
           const w3Controller = new AbortController();
           const w3Timeout = window.setTimeout(() => w3Controller.abort(), 15000);
