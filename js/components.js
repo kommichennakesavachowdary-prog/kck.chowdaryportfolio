@@ -145,7 +145,7 @@ window.PortfolioComponents = (function () {
           rel="noopener noreferrer"
           class="btn btn-primary btn-sm"
         >
-          Visit GitHub Profile
+          ${project.demoUrl ? 'View GitHub Repo' : 'Visit GitHub Profile'}
         </a>
         ${
           project.demoUrl

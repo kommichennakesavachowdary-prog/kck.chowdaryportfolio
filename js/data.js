@@ -107,11 +107,11 @@ window.PORTFOLIO_DATA = {
       id: 'crickauction',
       number: '01',
       title: 'CrickAuction – IPL Auction Simulator',
-      status: 'Concept Showcase',
+      status: 'Live Project',
       description:
-        'An IPL Auction Simulator concept designed to recreate the excitement of cricket franchise auctions through player selection, team management, bidding systems, and budget management.',
+        'An IPL Auction Simulator designed to recreate the excitement of cricket franchise auctions through player selection, team management, bidding systems, and budget management.',
       categories: ['Web Development', 'JavaScript', 'Cricket Gaming'],
-      modulesLabel: 'Concept Architecture (Planned System Modules)',
+      modulesLabel: 'Key Features',
       modules: [
         'IPL franchise selection',
         'Player auction system',
@@ -121,9 +121,8 @@ window.PORTFOLIO_DATA = {
       ],
       thumbnail: 'assets/images/crickauction-thumb.jpg',
       thumbnailAlt: 'CrickAuction IPL Auction Simulator futuristic cricket stadium concept thumbnail',
-      githubUrl: 'https://github.com/kommichennakesavachowdary-prog',
-      // Add a real deployed URL when live; button stays hidden while empty
-      demoUrl: '',
+      githubUrl: 'https://github.com/kommichennakesavachowdary-prog/CricAuction',
+      demoUrl: 'https://cricauction-ten.vercel.app/',
     },
     {
       id: 'nova-ai',
